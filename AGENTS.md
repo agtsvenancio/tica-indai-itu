@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project conventions
+- Keep the Itu landing page in src/routes/index.tsx and its semantic visual tokens in src/styles.css so the single-page experience remains consistent.
+- Keep unit contact configuration and external link generation in src/lib/contact.ts so all calls to action use the same confirmed destination.
+- Reference media through committed asset pointers; keep the favicon as a small square local image for browser compatibility.
+- Use Portuguese content and metadata, official brand colors, and the supplied official logo; distinguish catalogue availability from unit inventory.
