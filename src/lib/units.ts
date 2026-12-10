@@ -1,3 +1,7 @@
+/** WhatsApp da central da Indaiá Conceito: o mesmo para todas as lojas. A mensagem já diz de qual unidade o cliente veio. */
+export const CENTRAL_PHONE = '551154110010';
+export const CENTRAL_PHONE_LABEL = '(11) 5411-0010';
+
 export type Unit = {
   slug: string;
   /** Nome curto usado nos textos: "Itu", "Indaiatuba" */
@@ -26,8 +30,8 @@ export const UNITS = {
     street: 'Rua Floriano Peixoto',
     address: 'R. Floriano Peixoto, 934 - Centro, Itu - SP, 13300-055',
     addressLines: ['R. Floriano Peixoto, 934', 'Centro, Itu (SP)'],
-    phone: '551154110010',
-    phoneLabel: '(11) 5411-0010',
+    phone: CENTRAL_PHONE,
+    phoneLabel: CENTRAL_PHONE_LABEL,
     photos: {
       front: { src: '/fotos/loja-itu-fachada.webp', alt: 'Fachada amarela da Ótica Indaiá Conceito na Rua Floriano Peixoto, em Itu' },
       inside: {
@@ -47,9 +51,8 @@ export const UNITS = {
     street: 'Rua Cerqueira César',
     address: 'Rua Cerqueira César, 915 - Centro, Indaiatuba - SP',
     addressLines: ['Rua Cerqueira César, 915', 'Centro, Indaiatuba (SP)'],
-    // TODO: WhatsApp da loja de Indaiatuba ainda não informado pelo cliente.
-    phone: '',
-    phoneLabel: '',
+    phone: CENTRAL_PHONE,
+    phoneLabel: CENTRAL_PHONE_LABEL,
     photos: {
       front: { src: '/fotos/indaiatuba-fachada.webp', alt: 'Fachada laranja da Ótica Indaiá Conceito na Rua Cerqueira César, em Indaiatuba' },
       inside: {
