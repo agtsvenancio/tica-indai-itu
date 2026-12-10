@@ -7,6 +7,7 @@
  */
 @import "tailwindcss" source(none);
 @source "../src/routes";
+@source "../src/components/unit";
 @source "../src/lib";
 @import "tw-animate-css";
 @import "@fontsource/bebas-neue/400.css";
