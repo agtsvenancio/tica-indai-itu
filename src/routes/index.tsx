@@ -1,391 +1,378 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Menu, X } from 'lucide-react';
-import logo from '../assets/indaia-logo.png.asset.json';
+import { useEffect, useState } from 'react';
+import { Check, MapPin, Menu, X, ArrowRight } from 'lucide-react';
 import { whatsappUrl, directionsUrl, CATALOG_URL, INSTAGRAM_URL, UNIT_PHONE_LABEL } from '../lib/contact';
 
-/*
- * Plano (tasteskill, kind: place — ótica de rua)
- * Deal: nav-split · footer-visit · surface-pairs · botões solid · oferta: strip · a rede: trio · momento de tipo: address
- * Paleta: as cores oficiais da marca (laranja #EE7402, tinta #1D1D1B) sobre um fundo creme quente, que puxa o tom das fotos da marca.
- * Fotos: todas do Drive da Indaiá Conceito (pasta "Óculos"). Telas: hero, visite, grau e lentes, sol, a rede, fechamento, rodapé.
- */
-
-const SITE_TITLE = 'Ótica Indaiá Conceito em Itu | Óculos de grau, de sol e lentes';
+const SITE_TITLE = 'Ótica Indaiá Conceito em Itu | Óculos de grau e de sol no Centro';
 const SITE_DESCRIPTION =
-  'Ótica Indaiá Conceito no Centro de Itu, na Rua Floriano Peixoto. Óculos de grau e de sol, lentes multifocais e lentes de contato. Fale com a loja pelo WhatsApp.';
+  'Ótica Indaiá Conceito no Centro de Itu, na Rua Floriano Peixoto. Óculos de grau, óculos de sol, lentes multifocais e lentes de contato. Peça seu orçamento pelo WhatsApp.';
 
 export const Route = createFileRoute('/')({
   head: () => ({
     meta: [
       { title: SITE_TITLE },
       { name: 'description', content: SITE_DESCRIPTION },
-      { name: 'page-type', content: 'place' },
-      { name: 'site-kind', content: 'other' },
-      { name: 'page-kind', content: 'place' },
-      { name: 'theme-color', content: '#FAF7F2' },
+      { name: 'theme-color', content: '#EE7402' },
       { property: 'og:title', content: 'Ótica Indaiá Conceito · Itu' },
-      { property: 'og:description', content: 'Óculos de grau e de sol, lentes e lentes de contato no Centro de Itu.' },
+      { property: 'og:description', content: 'Óculos de grau e de sol no Centro de Itu. Orçamento pelo WhatsApp.' },
       { property: 'og:type', content: 'website' },
       { property: 'og:locale', content: 'pt_BR' },
       { property: 'og:image', content: '/fotos/hero-oculos-sol-bege-700.webp' },
       { name: 'twitter:card', content: 'summary_large_image' },
     ],
     links: [{ rel: 'preload', as: 'image', href: '/fotos/hero-oculos-sol-bege.webp' }],
-    scripts: [{ children: "document.documentElement.classList.add('m-enter');document.documentElement.dataset.type='place'" }],
   }),
   component: Index,
 });
 
-const nav = [
-  { label: 'Grau e lentes', href: '#oculos' },
-  { label: 'Óculos de sol', href: '#sol' },
-  { label: 'A rede', href: '#rede' },
-  { label: 'Visite', href: '#visite' },
-];
-
-const groups = [
+/* Ofertas reais, tiradas das artes da Indaiá no Drive. Cada uma some sozinha depois do último dia. */
+const OFFERS = [
   {
-    title: 'Armações de grau',
-    rows: ['Armações femininas e masculinas', 'Armações infantis', 'Metal, acetato e sem aro'],
+    id: 'sol-lentes',
+    until: '2026-12-31T23:59:59-03:00',
+    tag: 'Até 31/12',
+    bar: 'compre óculos de sol e ganhe as lentes graduadas*',
+    title: ['Compre seu', 'óculos de sol', 'e ganhe'],
+    highlight: 'Lentes graduadas',
+    text: 'Na compra de um óculos de sol acima de R$ 150, você ganha as lentes de grau coloridas para ele.',
+    rules:
+      'Lentes visão simples de -/+0.00 a 2.00 graus cilíndricos ou esféricos, em acrílico incolor. Válida de 01/10/2026 a 31/12/2026, sujeita ao estoque e não cumulativa com outras promoções.',
+    cta: 'Quero essa oferta',
+    subject: 'aproveitar a oferta de óculos de sol com lentes graduadas de brinde',
+    photo: '/fotos/sol-gatinho-janela.webp',
+    alt: 'Mulher segurando óculos de sol tartaruga',
   },
   {
-    title: 'Lentes para óculos',
-    rows: ['Lentes feitas para a sua receita', 'Lentes multifocais', 'Reposição para óculos esportivos'],
+    id: '1212',
+    until: '2026-12-12T23:59:59-03:00',
+    tag: 'Só no dia 12/12',
+    bar: '15% off em 1 óculos e 30% off no segundo*',
+    title: ['12.12', 'quanto mais leva,', 'mais economiza'],
+    highlight: '15% off em 1 óculos · 30% off no 2º',
+    text: 'Na compra de um óculos completo, 15% de desconto. Levando dois óculos completos, 30% de desconto no segundo.',
+    rules: 'O primeiro óculos segue sem desconto na compra de dois. Promoção válida apenas no dia 12/12/2026.',
+    cta: 'Reservar meu desconto',
+    subject: 'aproveitar a promoção 12.12',
+    photo: '/fotos/sol-persiana.webp',
+    alt: 'Olhos atrás de óculos de sol pretos e dourados, entre as frestas de uma persiana',
+  },
+];
+
+const products = [
+  {
+    title: 'Óculos de grau',
+    img: '/fotos/detalhe-armacao-mao.webp',
+    alt: 'Mão segurando uma armação de grau redonda',
+    items: ['Armações femininas, masculinas e infantis', 'Lentes feitas para a sua receita', 'Lentes multifocais'],
+    subject: 'fazer um orçamento de óculos de grau',
+  },
+  {
+    title: 'Óculos de sol',
+    img: '/fotos/sol-quadrado-preto-600.webp',
+    alt: 'Mulher com óculos de sol quadrados',
+    items: ['Ray-Ban, Oakley, Armani Exchange e mais', 'Modelos femininos e masculinos', 'Óculos de sol com grau'],
+    subject: 'ver modelos de óculos de sol',
   },
   {
     title: 'Lentes de contato',
-    rows: ['Miopia, hipermetropia e astigmatismo', 'Presbiopia e lentes coloridas', 'Acuvue, Air Optix, Biofinity, Soflens'],
+    img: '/fotos/loja-itu-interior-700.webp',
+    alt: 'Balcão de atendimento da loja de Itu',
+    items: ['Miopia, hipermetropia e astigmatismo', 'Multifocais e coloridas', 'Acuvue, Air Optix, Biofinity e Soflens'],
+    subject: 'fazer um orçamento de lentes de contato',
   },
 ];
 
-const details = [
-  { src: '/fotos/detalhe-armacao-mao.webp', alt: 'Mão segurando uma armação de grau redonda em acetato marrom', subject: 'ver armações de grau' },
-  { src: '/fotos/detalhe-expositor-grau.webp', alt: 'Expositor de acrílico com três armações de grau', subject: 'ver armações de grau' },
-  { src: '/fotos/detalhe-estojo-sol.webp', alt: 'Óculos de sol sem aro ao lado de estojos F.Sinclair na vitrine', subject: 'ver óculos de sol' },
-  { src: '/fotos/detalhe-expositor-armacoes.webp', alt: 'Armações de grau pretas e tartaruga em um expositor da loja', subject: 'ver armações de grau' },
+const brands = ['Ray-Ban', 'Oakley', 'Armani Exchange', 'Tommy Hilfiger', 'Fila', 'Evoke', 'F.Sinclair', 'Paris 10'];
+
+const faqs = [
+  {
+    q: 'Dá para fazer o orçamento pelo WhatsApp?',
+    a: 'Sim. Mande uma foto da sua receita ou diga o modelo que procura, e a equipe da loja de Itu responde com opções de armação, lente e valores.',
+  },
+  {
+    q: 'Preciso ter receita?',
+    a: 'Para óculos de grau e lentes de contato, sim. Para óculos de sol sem grau, não precisa.',
+  },
+  {
+    q: 'As marcas do site estão todas em Itu?',
+    a: 'As marcas fazem parte do catálogo da rede Indaiá Conceito. Os modelos variam de loja para loja, então pergunte pelo WhatsApp o que está disponível em Itu.',
+  },
+  {
+    q: 'Onde fica a loja e qual o horário?',
+    a: 'Na R. Floriano Peixoto, 934, Centro de Itu. Confirme o horário de funcionamento pelo WhatsApp antes de ir.',
+  },
 ];
 
-function WhatsButton({ label, subject, className = '' }: { label: string; subject?: string; className?: string }) {
+function WaIcon({ size = 20 }: { size?: number }) {
   return (
-    <a className={`btn btn--primary ${className}`} href={whatsappUrl(subject)} target="_blank" rel="noopener noreferrer">
-      {label}
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+      <path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.34zM12.05 21.8h-.01a9.8 9.8 0 0 1-5-1.37l-.36-.21-3.71.97.99-3.62-.23-.37a9.8 9.8 0 0 1-1.5-5.22c0-5.42 4.41-9.83 9.84-9.83 2.63 0 5.1 1.03 6.95 2.88a9.77 9.77 0 0 1 2.88 6.96c0 5.42-4.41 9.83-9.85 9.83zm8.38-18.2A11.8 11.8 0 0 0 12.05.13C5.5.13.17 5.46.17 12.01c0 2.1.55 4.14 1.59 5.94L.07 24.1l6.3-1.65a11.87 11.87 0 0 0 5.68 1.45h.01c6.55 0 11.88-5.33 11.88-11.88 0-3.17-1.24-6.16-3.48-8.4z" />
+    </svg>
+  );
+}
+
+function WaButton({ label, subject, size = 'md', className = '' }: { label: string; subject?: string; size?: 'md' | 'lg'; className?: string }) {
+  return (
+    <a className={`wa-btn wa-btn--${size} ${className}`} href={whatsappUrl(subject)} target="_blank" rel="noopener noreferrer">
+      <WaIcon size={size === 'lg' ? 24 : 20} />
+      <span>{label}</span>
     </a>
   );
 }
 
+const nav = [
+  { label: 'Ofertas', href: '#ofertas' },
+  { label: 'A loja', href: '#loja' },
+  { label: 'Óculos e lentes', href: '#produtos' },
+  { label: 'Como funciona', href: '#como-funciona' },
+];
+
 function Index() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [barVisible, setBarVisible] = useState(false);
-  const heroAction = useRef<HTMLAnchorElement>(null);
-  const closeSection = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    document.documentElement.dataset['type'] = 'place';
-    const hero = heroAction.current;
-    const close = closeSection.current;
-    if (!hero || !close || !('IntersectionObserver' in window)) return;
-    let heroSeen = true;
-    let closeSeen = false;
-    const update = () => setBarVisible(!heroSeen && !closeSeen);
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) {
-        if (e.target === hero) heroSeen = e.isIntersecting;
-        if (e.target === close) closeSeen = e.isIntersecting;
-      }
-      update();
-    });
-    io.observe(hero);
-    io.observe(close);
-    return () => io.disconnect();
-  }, []);
-
-  const [current, setCurrent] = useState('');
-  useEffect(() => {
-    if (!('IntersectionObserver' in window)) return;
-    const ids = nav.map((n) => n.href.slice(1));
-    const els = ids.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) if (e.isIntersecting) setCurrent(e.target.id);
-      },
-      { rootMargin: '-45% 0px -50% 0px' },
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, []);
-
-  useEffect(() => {
-    document.body.style.overflow = menuOpen ? 'hidden' : '';
-  }, [menuOpen]);
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => setNow(Date.now()), []);
+  const offers = OFFERS.filter((o) => now === null || now <= new Date(o.until).getTime());
 
   return (
     <>
-      <header className="nav">
-        <div className="wrap nav__row">
-          <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
-          <a href="#inicio" className="nav__logo" aria-label="Ótica Indaiá Conceito, início">
-            <img src={logo.url} width="160" height="59" alt="Ótica Indaiá Conceito" />
+      {offers[0] && (
+        <a className="topbar" href={whatsappUrl(offers[0].subject)} target="_blank" rel="noopener noreferrer">
+          <span><strong>{offers[0].tag}:</strong> {offers[0].bar}</span>
+          <span className="topbar__cta">Chamar no WhatsApp <ArrowRight size={14} /></span>
+        </a>
+      )}
+
+      <header className="header">
+        <div className="container header__row">
+          <a href="#inicio" className="header__logo" aria-label="Ótica Indaiá Conceito, início">
+            <img src="/logo-indaia.png" width="150" height="55" alt="Ótica Indaiá Conceito" />
           </a>
-          <nav className="nav__links" aria-label="Seções da página">
-            {nav.map((item) => (
-              <a key={item.href} href={item.href} className="link" aria-current={current === item.href.slice(1) ? 'true' : undefined}>{item.label}</a>
+          <nav className="header__nav" aria-label="Seções da página">
+            {nav.map((n) => (
+              <a key={n.href} href={n.href}>{n.label}</a>
             ))}
           </nav>
-          <WhatsButton label="Chamar a loja no WhatsApp" className="nav__cta" />
+          <WaButton label="Falar no WhatsApp" className="header__cta" />
           <button
             type="button"
-            className="nav__toggle"
+            className="header__toggle"
             aria-expanded={menuOpen}
             aria-controls="menu-celular"
             aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'}
             onClick={() => setMenuOpen(!menuOpen)}
           >
-            {menuOpen ? <X size={22} /> : <Menu size={22} />}
+            {menuOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
         </div>
-        <div id="menu-celular" className="menu" hidden={!menuOpen}>
-          <nav aria-label="Menu">
-            {nav.map((item) => (
-              <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>{item.label}</a>
+        {menuOpen && (
+          <div id="menu-celular" className="mobile-menu">
+            {nav.map((n) => (
+              <a key={n.href} href={n.href} onClick={() => setMenuOpen(false)}>{n.label}</a>
             ))}
-          </nav>
-          <WhatsButton label="Chamar a loja no WhatsApp" className="btn--full" />
-        </div>
+            <WaButton label="Falar no WhatsApp" size="lg" />
+          </div>
+        )}
       </header>
 
-      <main id="conteudo">
-        <section id="inicio" className="hero" data-enter>
-          <div className="wrap">
-            <div className="hero-text hero-split hero__grid">
-            <div className="hero__text hero-copy">
-              <h1>Ótica Indaiá Conceito no Centro de Itu</h1>
-              <p className="hero__sub">Óculos de grau e de sol, lentes e lentes de contato na Rua Floriano Peixoto. Mande sua receita pelo WhatsApp e receba um orçamento da equipe de Itu.</p>
-              <a
-                ref={heroAction}
-                className="btn btn--primary"
-                href={whatsappUrl('fazer um orçamento de óculos')}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Chamar a loja no WhatsApp
-              </a>
-              <p className="hero__fact">Uma loja da rede Indaiá Conceito, que atende há mais de 46 anos.</p>
+      <main>
+        <section id="inicio" className="hero">
+          <div className="container hero__grid">
+            <div className="hero__copy">
+              <p className="pill"><MapPin size={16} /> Loja no Centro de Itu · Rua Floriano Peixoto</p>
+              <h1>
+                Seus óculos novos <span>no Centro de Itu</span>
+              </h1>
+              <p className="hero__sub">
+                Óculos de grau, óculos de sol e lentes de contato na Ótica Indaiá Conceito. Mande sua receita pelo WhatsApp e receba o orçamento da loja de Itu.
+              </p>
+              <ul className="checks">
+                <li><Check size={20} /> Orçamento pelo WhatsApp, sem sair de casa</li>
+                <li><Check size={20} /> Ray-Ban, Oakley, Armani Exchange e outras marcas</li>
+                <li><Check size={20} /> Lentes multifocais e lentes de contato</li>
+                <li><Check size={20} /> Você prova e retira na loja, no Centro</li>
+              </ul>
+              <div className="hero__actions">
+                <WaButton label="Quero meu orçamento" subject="fazer um orçamento de óculos" size="lg" />
+                <a className="ghost-btn" href="#ofertas">Ver ofertas</a>
+              </div>
             </div>
-            <figure className="hero__photo hero-visual">
+            <div className="hero__visual">
+              <div className="hero__blob" aria-hidden="true" />
               <img
+                className="hero__img"
                 src="/fotos/hero-oculos-sol-bege.webp"
                 srcSet="/fotos/hero-oculos-sol-bege-700.webp 700w, /fotos/hero-oculos-sol-bege.webp 1200w"
-                sizes="(max-width: 1023px) 100vw, 50vw"
+                sizes="(max-width: 900px) 90vw, 45vw"
                 width="1200"
                 height="1333"
-                alt="Mulher ajustando óculos de sol com armação bege e lentes marrons, na luz da janela"
+                alt="Mulher ajustando óculos de sol com armação bege"
                 fetchPriority="high"
               />
-            </figure>
+              <div className="sticker"><strong>+46</strong><span>anos de<br />Indaiá Conceito</span></div>
             </div>
           </div>
         </section>
 
-        <section id="visite" className="section" data-place="visit">
-          <div className="wrap">
-            <h2>Visite a loja no Centro de Itu</h2>
-            <p className="type-moment">
-              <a href={directionsUrl} target="_blank" rel="noopener noreferrer">Rua Floriano Peixoto</a>
-            </p>
-            <div className="split">
-              <div className="visit">
-                <div className="visit__cols">
-                  <div>
-                    <p className="t-label">Endereço</p>
-                    <p className="visit__address">
-                      <a className="link" href={directionsUrl} target="_blank" rel="noopener noreferrer">
-                        R. Floriano Peixoto, 934<br />Centro, Itu (SP)
-                      </a>
-                    </p>
-                  </div>
-                  <div>
-                    <p className="t-label">WhatsApp da loja</p>
-                    <p className="visit__address">
-                      <a className="link link--tap" href={whatsappUrl()} target="_blank" rel="noopener noreferrer">{UNIT_PHONE_LABEL}</a>
-                    </p>
-                  </div>
-                </div>
-                <p className="visit__note">Confirme o horário de funcionamento pelo WhatsApp antes de sair de casa.</p>
-                <a className="btn btn--secondary" href={directionsUrl} target="_blank" rel="noopener noreferrer">
-                  Ver o caminho no mapa
-                </a>
+        {offers.length > 0 && (
+          <section id="ofertas" className="offers">
+            <div className="container">
+              <h2 className="display display--light">Ofertas da loja de Itu</h2>
+              <div className={`offers__grid offers__grid--${offers.length}`}>
+                {offers.map((o) => (
+                  <article key={o.id} className="offer">
+                    <div className="offer__body">
+                      <span className="offer__tag">{o.tag}</span>
+                      <h3 className="offer__title">
+                        {o.title.map((t) => <span key={t}>{t}</span>)}
+                      </h3>
+                      <p className="offer__highlight">{o.highlight}</p>
+                      <p className="offer__text">{o.text}</p>
+                      <WaButton label={o.cta} subject={o.subject} size="lg" />
+                      <p className="offer__rules">*{o.rules}</p>
+                    </div>
+                    <img className="offer__img" src={o.photo} width="600" height="600" loading="lazy" alt={o.alt} />
+                  </article>
+                ))}
               </div>
-              <a className="pl-photo pl-photo--43" href={directionsUrl} target="_blank" rel="noopener noreferrer" aria-label="Abrir o endereço da loja no mapa">
-                <img
-                  src="/fotos/loja-parede-armacoes.webp"
-                  srcSet="/fotos/loja-parede-armacoes-700.webp 700w, /fotos/loja-parede-armacoes.webp 1200w"
-                  sizes="(max-width: 1023px) 80vw, 50vw"
-                  width="1200"
-                  height="900"
-                  loading="lazy"
-                  alt="Parede de armações de grau organizadas em prateleiras de uma loja Indaiá Conceito"
-                />
-              </a>
+            </div>
+          </section>
+        )}
+
+        <section id="loja" className="section section--cream">
+          <div className="container store">
+            <div className="store__photos">
+              <img className="store__front" src="/fotos/loja-itu-fachada.webp" width="765" height="1020" loading="lazy" alt="Fachada amarela da Ótica Indaiá Conceito na Rua Floriano Peixoto, em Itu" />
+              <img
+                className="store__inside"
+                src="/fotos/loja-itu-interior.webp"
+                srcSet="/fotos/loja-itu-interior-700.webp 700w, /fotos/loja-itu-interior.webp 1360w"
+                sizes="(max-width: 900px) 90vw, 35vw"
+                width="1360"
+                height="765"
+                loading="lazy"
+                alt="Interior da loja de Itu, com expositores de armações e balcões de vidro"
+              />
+              <img className="store__detail" src="/fotos/loja-parede-armacoes-700.webp" width="700" height="525" loading="lazy" alt="Armações de grau organizadas nas prateleiras" />
+            </div>
+            <div className="store__info">
+              <h2 className="display">Nossa loja em Itu</h2>
+              <p className="store__address">
+                <MapPin size={22} />
+                <span>R. Floriano Peixoto, 934<br />Centro, Itu (SP)</span>
+              </p>
+              <p>A loja de Itu faz parte da rede Ótica Indaiá Conceito, que atende há mais de 46 anos com preço justo e atendimento de perto.</p>
+              <p className="muted">Confirme o horário de funcionamento pelo WhatsApp antes de ir.</p>
+              <div className="store__actions">
+                <WaButton label="Falar com a loja" subject="saber o horário e visitar a loja" />
+                <a className="ghost-btn" href={directionsUrl} target="_blank" rel="noopener noreferrer">Como chegar</a>
+              </div>
             </div>
           </div>
         </section>
 
-        <section id="oculos" className="section section--alt">
-          <div className="wrap">
-            <div className="head-row">
-              <h2>Óculos de grau e lentes</h2>
-              <p>
-                Leve a receita ou peça ajuda para escolher. Modelos e marcas variam de loja para loja: pergunte o que está em Itu.{' '}
-                <a className="link link--arrow" href={CATALOG_URL} target="_blank" rel="noopener noreferrer">
-                  Ver catálogo <ArrowUpRight size={16} aria-hidden="true" />
-                </a>
-              </p>
-            </div>
-            <div className="groups">
-              {groups.map((group) => (
-                <div key={group.title} className="group">
-                  <p className="t-label">{group.title}</p>
-                  <ul className="rows">
-                    {group.rows.map((row) => <li key={row}>{row}</li>)}
-                  </ul>
-                </div>
+        <section id="produtos" className="section">
+          <div className="container">
+            <h2 className="display">O que você encontra na loja</h2>
+            <p className="lead">Escolha o que precisa e chame a equipe. A conversa já começa com o assunto certo.</p>
+            <div className="products">
+              {products.map((p) => (
+                <article key={p.title} className="product">
+                  <img src={p.img} width="600" height="600" loading="lazy" alt={p.alt} />
+                  <div className="product__body">
+                    <h3>{p.title}</h3>
+                    <ul className="checks checks--sm">
+                      {p.items.map((i) => <li key={i}><Check size={18} /> {i}</li>)}
+                    </ul>
+                    <WaButton label="Pedir orçamento" subject={p.subject} />
+                  </div>
+                </article>
               ))}
             </div>
-            <div className="section-cta">
-              <WhatsButton label="Enviar minha receita" subject="enviar minha receita e fazer um orçamento de óculos de grau" />
-              <span>A equipe responde com opções de armação e lente.</span>
+            <div className="brands">
+              <p>Marcas do catálogo Indaiá Conceito:</p>
+              <ul>
+                {brands.map((b) => <li key={b}>{b}</li>)}
+              </ul>
             </div>
-            <div className="strip">
-              {details.map((d) => (
-                <a key={d.src} className="pl-photo" href={whatsappUrl(d.subject)} target="_blank" rel="noopener noreferrer" aria-label={`Perguntar à loja de Itu: ${d.subject}`}>
-                  <img src={d.src} width="600" height="600" loading="lazy" alt={d.alt} />
-                </a>
+          </div>
+        </section>
+
+        <section id="como-funciona" className="section">
+          <div className="container how">
+            <div className="how__copy">
+              <h2 className="display">Orçamento em 3 passos</h2>
+              <ol className="steps">
+                <li>
+                  <b>1</b>
+                  <div><strong>Chame no WhatsApp</strong><span>Mande uma foto da receita ou diga o modelo que procura.</span></div>
+                </li>
+                <li>
+                  <b>2</b>
+                  <div><strong>Receba as opções</strong><span>A equipe de Itu indica armações, lentes e valores para você.</span></div>
+                </li>
+                <li>
+                  <b>3</b>
+                  <div><strong>Prove e retire na loja</strong><span>Venha à Rua Floriano Peixoto, prove os óculos e finalize a compra.</span></div>
+                </li>
+              </ol>
+              <WaButton label="Começar pelo WhatsApp" subject="fazer um orçamento de óculos" size="lg" />
+            </div>
+            <div className="how__photos">
+              <img src="/fotos/sol-tartaruga-perfil-600.webp" width="600" height="750" loading="lazy" alt="Mulher de perfil com óculos de sol tartaruga" />
+              <img src="/fotos/grau-armacao-masculina-600.webp" width="600" height="750" loading="lazy" alt="Homem com óculos de grau de armação preta" />
+            </div>
+          </div>
+        </section>
+
+        <section className="section section--cream">
+          <div className="container faq">
+            <h2 className="display">Perguntas frequentes</h2>
+            <div className="faq__list">
+              {faqs.map((f) => (
+                <details key={f.q}>
+                  <summary>{f.q}<span aria-hidden="true">+</span></summary>
+                  <p>{f.a}</p>
+                </details>
               ))}
             </div>
           </div>
         </section>
 
-        <section id="sol" className="section">
-          <div className="wrap">
-            <div className="head-row">
-              <h2>Óculos de sol</h2>
-              <p>
-                Ray-Ban, Oakley, Armani Exchange, Tommy Hilfiger, Fila e Evoke estão no catálogo da rede.{' '}
-                <a className="link link--arrow" href={whatsappUrl('perguntar por um modelo de óculos de sol')} target="_blank" rel="noopener noreferrer">
-                  Perguntar por um modelo <ArrowUpRight size={16} aria-hidden="true" />
-                </a>
-              </p>
+        <section className="final">
+          <div className="container final__grid">
+            <div>
+              <h2 className="display display--light">Fale agora com a loja de Itu</h2>
+              <p>Tire dúvidas, peça fotos dos modelos e receba o orçamento pelo WhatsApp.</p>
+              <WaButton label="Chamar no WhatsApp" subject="fazer um orçamento de óculos" size="lg" className="wa-btn--white" />
+              <p className="final__phone">WhatsApp {UNIT_PHONE_LABEL}</p>
             </div>
-            <div className="pair">
-              <a className="pl-photo" href={whatsappUrl('ver óculos de sol quadrados')} target="_blank" rel="noopener noreferrer" aria-label="Perguntar por óculos de sol quadrados">
-                <img
-                  src="/fotos/sol-quadrado-preto.webp"
-                  srcSet="/fotos/sol-quadrado-preto-600.webp 600w, /fotos/sol-quadrado-preto.webp 1000w"
-                  sizes="(max-width: 767px) 100vw, (max-width: 1023px) 60vw, 40vw"
-                  width="1000"
-                  height="1250"
-                  loading="lazy"
-                  alt="Mulher com óculos de sol quadrados de armação preta e dourada"
-                />
-              </a>
-              <a className="pl-photo" href={whatsappUrl('ver óculos de sol tartaruga')} target="_blank" rel="noopener noreferrer" aria-label="Perguntar por óculos de sol tartaruga">
-                <img
-                  src="/fotos/sol-tartaruga-perfil.webp"
-                  srcSet="/fotos/sol-tartaruga-perfil-600.webp 600w, /fotos/sol-tartaruga-perfil.webp 1000w"
-                  sizes="(max-width: 767px) 100vw, (max-width: 1023px) 60vw, 40vw"
-                  width="1000"
-                  height="1250"
-                  loading="lazy"
-                  alt="Mulher de perfil com óculos de sol de acetato tartaruga e lentes marrons"
-                />
-              </a>
-            </div>
-            <div className="section-cta">
-              <WhatsButton label="Ver óculos de sol no WhatsApp" subject="ver os modelos de óculos de sol disponíveis" />
-              <span>Peça fotos dos modelos que estão na loja de Itu.</span>
-            </div>
+            <img src="/fotos/fechamento-sol-claro-500.webp" width="500" height="500" loading="lazy" alt="Mulher com óculos de sol gatinho azul claro" />
           </div>
         </section>
-
-        <section id="rede" className="section">
-          <div className="wrap">
-            <div className="head-row">
-              <h2>A rede Indaiá Conceito</h2>
-              <p>
-                A loja de Itu segue o jeito da rede: preço justo e atendimento de perto. Quem preferir também compra pela loja online.{' '}
-                <a className="link link--arrow" href={CATALOG_URL} target="_blank" rel="noopener noreferrer">
-                  Conhecer a loja online <ArrowUpRight size={16} aria-hidden="true" />
-                </a>
-              </p>
-            </div>
-            <div className="trio">
-              <a className="pl-photo trio__a" href={whatsappUrl('ver armações de grau masculinas')} target="_blank" rel="noopener noreferrer" aria-label="Perguntar por armações de grau masculinas">
-                <img
-                  src="/fotos/grau-armacao-masculina.webp"
-                  srcSet="/fotos/grau-armacao-masculina-600.webp 600w, /fotos/grau-armacao-masculina.webp 1000w"
-                  sizes="(max-width: 767px) 100vw, (max-width: 1023px) 60vw, 40vw"
-                  width="1000"
-                  height="1250"
-                  loading="lazy"
-                  alt="Homem de barba usando óculos de grau com armação preta e transparente"
-                />
-              </a>
-              <a className="pl-photo trio__b" href={whatsappUrl('ver óculos de sol gatinho')} target="_blank" rel="noopener noreferrer" aria-label="Perguntar por óculos de sol gatinho">
-                <img src="/fotos/sol-gatinho-janela.webp" width="800" height="800" loading="lazy" alt="Mulher segurando óculos de sol gatinho tartaruga perto da janela" />
-              </a>
-              <a className="pl-photo trio__c" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label="Ver o Instagram da Ótica Indaiá Conceito">
-                <img src="/fotos/sol-persiana.webp" width="700" height="525" loading="lazy" alt="Olhos atrás de óculos de sol pretos e dourados, entre as frestas de uma persiana" />
-              </a>
-            </div>
-          </div>
-        </section>
-
       </main>
 
-      <footer ref={closeSection} id="contato" className="closing">
-        <div className="wrap">
-          <div className="close__grid">
-            <div className="close__text">
-              <h2>Orçamento pelo WhatsApp em 3 passos</h2>
-              <ol className="steps">
-                <li><b>1</b> Mande uma foto da sua receita ou diga o modelo que procura.</li>
-                <li><b>2</b> A equipe de Itu indica armações, lentes e valores.</li>
-                <li><b>3</b> Você prova na loja e finaliza a compra com a gente.</li>
-              </ol>
-              <WhatsButton label="Chamar a loja no WhatsApp" subject="fazer um orçamento de óculos" />
-              <p className="close__address">
-                <a className="link" href={directionsUrl} target="_blank" rel="noopener noreferrer">R. Floriano Peixoto, 934, Centro, Itu (SP)</a>
-              </p>
-            </div>
-            <figure className="pl-photo close__photo">
-              <img
-                src="/fotos/fechamento-sol-claro.webp"
-                srcSet="/fotos/fechamento-sol-claro-500.webp 500w, /fotos/fechamento-sol-claro.webp 900w"
-                sizes="(max-width: 767px) 100vw, 40vw"
-                width="900"
-                height="900"
-                loading="lazy"
-                alt="Mulher sentada de branco, com óculos de sol gatinho em acetato azul claro"
-              />
-            </figure>
+      <footer className="footer">
+        <div className="container footer__row">
+          <img src="/logo-indaia.png" width="130" height="47" alt="Ótica Indaiá Conceito" loading="lazy" />
+          <div className="footer__addr">
+            <strong>Ótica Indaiá Conceito · Itu</strong>
+            <a href={directionsUrl} target="_blank" rel="noopener noreferrer">R. Floriano Peixoto, 934, Centro, Itu (SP)</a>
           </div>
-          <div className="footer__legal">
-            <span className="footer__name">Ótica Indaiá Conceito · Itu</span>
-            <a className="link" href={whatsappUrl()} target="_blank" rel="noopener noreferrer">WhatsApp {UNIT_PHONE_LABEL}</a>
-            <a className="link" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">Instagram</a>
-            <a className="link" href={CATALOG_URL} target="_blank" rel="noopener noreferrer">Loja online</a>
-            <span>© {new Date().getFullYear()}</span>
-            <a className="link" href="https://agenciascase.com.br" target="_blank" rel="noopener noreferrer">Desenvolvido por Agência Scase</a>
-          </div>
+          <nav aria-label="Links">
+            <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">Instagram</a>
+            <a href={CATALOG_URL} target="_blank" rel="noopener noreferrer">Loja online</a>
+          </nav>
+        </div>
+        <div className="container footer__legal">
+          <span>© {new Date().getFullYear()} Ótica Indaiá Conceito. Imagens ilustrativas; promoções conforme regulamento da rede.</span>
+          <a href="https://agenciascase.com.br" target="_blank" rel="noopener noreferrer">Desenvolvido por Agência Scase</a>
         </div>
       </footer>
 
-      <nav className={`actionbar${barVisible ? ' is-visible' : ''}`} aria-label="Contato rápido" aria-hidden={!barVisible}>
-        <a className="btn btn--primary btn--full" href={whatsappUrl()} target="_blank" rel="noopener noreferrer" tabIndex={barVisible ? 0 : -1}>
-          Chamar a loja no WhatsApp
-        </a>
-      </nav>
+      <a className="wa-float" href={whatsappUrl()} target="_blank" rel="noopener noreferrer" aria-label="Conversar com a loja de Itu no WhatsApp">
+        <WaIcon size={30} />
+      </a>
     </>
   );
 }
