@@ -1,66 +1,391 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
-import { ArrowUpRight, ArrowRight, MapPin, Glasses, HeartHandshake, Sparkles, Menu, X, Check, MessageCircle, Eye, Sun, ShieldCheck } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, Menu, X } from 'lucide-react';
 import logo from '../assets/indaia-logo.png.asset.json';
-import portrait from '../assets/indaia-portrait.png.asset.json';
-import grau from '../assets/oculos-grau.webp.asset.json';
-import solar from '../assets/oculos-solar.webp.asset.json';
-import infantil from '../assets/oculos-infantil.webp.asset.json';
-import { whatsappUrl, directionsUrl } from '../lib/contact';
+import { whatsappUrl, directionsUrl, CATALOG_URL, INSTAGRAM_URL, UNIT_PHONE_LABEL } from '../lib/contact';
+
+/*
+ * Plano (tasteskill, kind: place — ótica de rua)
+ * Deal: nav-split · footer-visit · surface-pairs · botões solid · oferta: strip · a rede: trio · momento de tipo: address
+ * Paleta: as cores oficiais da marca (laranja #EE7402, tinta #1D1D1B) sobre um fundo creme quente, que puxa o tom das fotos da marca.
+ * Fotos: todas do Drive da Indaiá Conceito (pasta "Óculos"). Telas: hero, visite, grau e lentes, sol, a rede, fechamento, rodapé.
+ */
+
+const SITE_TITLE = 'Ótica Indaiá Conceito em Itu | Óculos de grau, de sol e lentes';
+const SITE_DESCRIPTION =
+  'Ótica Indaiá Conceito no Centro de Itu, na Rua Floriano Peixoto. Óculos de grau e de sol, lentes multifocais e lentes de contato. Fale com a loja pelo WhatsApp.';
 
 export const Route = createFileRoute('/')({
-  head: () => ({ meta: [
-    { title: 'Ótica Indaiá Conceito em Itu | Um novo olhar para a vida' },
-    { name: 'description', content: 'Conheça a Ótica Indaiá Conceito de Itu. Óculos de grau, solares e atendimento próximo de você. Fale com nossa equipe pelo WhatsApp.' },
-    { property: 'og:title', content: 'Ótica Indaiá Conceito | Unidade Itu' },
-    { property: 'og:description', content: 'Seu estilo, seu olhar. Conheça as opções de óculos e fale com nossa equipe em Itu.' },
-    { property: 'og:type', content: 'website' },
-    { name: 'twitter:card', content: 'summary_large_image' },
-  ] }),
+  head: () => ({
+    meta: [
+      { title: SITE_TITLE },
+      { name: 'description', content: SITE_DESCRIPTION },
+      { name: 'page-type', content: 'place' },
+      { name: 'site-kind', content: 'other' },
+      { name: 'page-kind', content: 'place' },
+      { name: 'theme-color', content: '#FAF7F2' },
+      { property: 'og:title', content: 'Ótica Indaiá Conceito · Itu' },
+      { property: 'og:description', content: 'Óculos de grau e de sol, lentes e lentes de contato no Centro de Itu.' },
+      { property: 'og:type', content: 'website' },
+      { property: 'og:locale', content: 'pt_BR' },
+      { property: 'og:image', content: '/fotos/hero-oculos-sol-bege-700.webp' },
+      { name: 'twitter:card', content: 'summary_large_image' },
+    ],
+    links: [{ rel: 'preload', as: 'image', href: '/fotos/hero-oculos-sol-bege.webp' }],
+    scripts: [{ children: "document.documentElement.classList.add('m-enter');document.documentElement.dataset.type='place'" }],
+  }),
   component: Index,
 });
 
-const options = [
-  { number: '01', title: 'Óculos de grau', description: 'Conforto para enxergar melhor. Armações que acompanham seu estilo em todos os momentos.', image: grau.url, alt: 'Armação de grau Ray-Ban hexagonal', subject: 'conhecer os óculos de grau' },
-  { number: '02', title: 'Óculos de sol', description: 'Um novo olhar para os dias de sol. Encontre o modelo que combina com você.', image: solar.url, alt: 'Óculos de sol Ray-Ban Aviator', subject: 'conhecer os óculos de sol' },
-  { number: '03', title: 'Óculos infantis', description: 'Para acompanhar cada descoberta. Modelos pensados para o dia a dia dos pequenos.', image: infantil.url, alt: 'Armação infantil Oakley Crosslink', subject: 'conhecer os óculos infantis' },
+const nav = [
+  { label: 'Grau e lentes', href: '#oculos' },
+  { label: 'Óculos de sol', href: '#sol' },
+  { label: 'A rede', href: '#rede' },
+  { label: 'Visite', href: '#visite' },
 ];
-const faqs = [
-  { question: 'Como posso escolher meus óculos?', answer: 'Converse com a equipe de Itu pelo WhatsApp ou visite nossa unidade. Vamos ajudar você a conhecer as armações e encontrar opções para seu estilo e suas necessidades.' },
-  { question: 'Posso comprar diretamente por esta página?', answer: 'Esta página é uma apresentação da unidade de Itu. Para consultar modelos, valores e condições de compra, fale com nossa equipe pelo WhatsApp.' },
-  { question: 'Quais marcas encontro na unidade?', answer: 'Apresentamos algumas das marcas do catálogo da Ótica Indaiá Conceito. A disponibilidade de cada marca e modelo em Itu deve ser confirmada com a equipe pelo WhatsApp.' },
-  { question: 'Onde fica a Ótica Indaiá Conceito em Itu?', answer: 'Estamos na R. Floriano Peixoto, 934, no Centro de Itu, SP, CEP 13300-055. Fale com a equipe para confirmar o horário antes de sua visita.' },
+
+const groups = [
+  {
+    title: 'Armações de grau',
+    rows: ['Armações femininas e masculinas', 'Armações infantis', 'Metal, acetato e sem aro'],
+  },
+  {
+    title: 'Lentes para óculos',
+    rows: ['Lentes feitas para a sua receita', 'Lentes multifocais', 'Reposição para óculos esportivos'],
+  },
+  {
+    title: 'Lentes de contato',
+    rows: ['Miopia, hipermetropia e astigmatismo', 'Presbiopia e lentes coloridas', 'Acuvue, Air Optix, Biofinity, Soflens'],
+  },
 ];
-function ContactButton({ label = 'Falar com a unidade', subject, className = '' }: { label?: string; subject?: string; className?: string }) {
-  return <a className={`contact-button ${className}`} href={whatsappUrl(subject)} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} /><span>{label}</span><ArrowUpRight size={18} /></a>;
+
+const details = [
+  { src: '/fotos/detalhe-armacao-mao.webp', alt: 'Mão segurando uma armação de grau redonda em acetato marrom', subject: 'ver armações de grau' },
+  { src: '/fotos/detalhe-expositor-grau.webp', alt: 'Expositor de acrílico com três armações de grau', subject: 'ver armações de grau' },
+  { src: '/fotos/detalhe-estojo-sol.webp', alt: 'Óculos de sol sem aro ao lado de estojos F.Sinclair na vitrine', subject: 'ver óculos de sol' },
+  { src: '/fotos/detalhe-expositor-armacoes.webp', alt: 'Armações de grau pretas e tartaruga em um expositor da loja', subject: 'ver armações de grau' },
+];
+
+function WhatsButton({ label, subject, className = '' }: { label: string; subject?: string; className?: string }) {
+  return (
+    <a className={`btn btn--primary ${className}`} href={whatsappUrl(subject)} target="_blank" rel="noopener noreferrer">
+      {label}
+    </a>
+  );
 }
+
 function Index() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [ready, setReady] = useState(false);
-  useEffect(() => setReady(true), []);
-  return <>
-    <div className="announcement"><span>Um novo olhar, pertinho de você.</span><span className="announcement-location"><MapPin size={12} /> Unidade Itu · Centro</span></div>
-    <header className="site-header">
-      <a href="#inicio" aria-label="Ótica Indaiá Conceito — início"><img className="brand-logo" src={logo.url} width="185" height="68" alt="Ótica Indaiá Conceito" /></a>
-      <nav className="desktop-nav" aria-label="Navegação principal"><a href="#sobre">A Indaiá Conceito</a><a href="#opcoes">Nossos óculos</a><a href="#marcas">Marcas</a><a href="#unidade">Unidade Itu</a></nav>
-      <ContactButton className="header-contact" label="Vamos conversar" />
-      {ready && <button className="mobile-menu-button" aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</button>}
-    </header>
-    {menuOpen && <nav className="mobile-nav" aria-label="Navegação celular">{[['A Indaiá Conceito', '#sobre'], ['Nossos óculos', '#opcoes'], ['Marcas', '#marcas'], ['Unidade Itu', '#unidade']].map(([label, href]) => <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</a>)}<ContactButton /></nav>}
-    <main>
-      <section id="inicio" className="hero">
-        <div className="hero-copy"><div className="eyebrow"><span className="small-line" /> ÓTICA INDAIÁ CONCEITO · ITU</div><h1>Um novo olhar<br />para a vida.<br /><span>O seu.</span></h1><p>Óculos que combinam com você.<br />Cuidado que faz você se sentir em casa.</p><ContactButton label="Encontre seus próximos óculos" /><div className="hero-note"><Check size={14} /> Atendimento humano, do primeiro contato à escolha.</div><a className="discover" href="#opcoes">DESCUBRA SEU NOVO OLHAR <ArrowRight size={15} /></a></div>
-        <div className="hero-photo"><img src={portrait.url} alt="Mulher usando óculos de grau em tons de mel" width="1536" height="1024" fetchPriority="high" /><div className="photo-tag"><span>SEU ESTILO. SUA ESSÊNCIA.</span><span>Seu jeito de ver o mundo.</span></div><div className="photo-corner">UM NOVO<br />CONCEITO.</div></div>
-      </section>
-      <div className="benefits"><div><Glasses /><span>Estilo para cada olhar</span></div><div><HeartHandshake /><span>Atendimento que acolhe</span></div><div><ShieldCheck /><span>Cuidado com a sua visão</span></div><div><MapPin /><span>No coração de Itu</span></div></div>
-      <section id="opcoes" className="section options-section"><div className="section-heading"><div><div className="eyebrow">ENCONTRE O SEU</div><h2>Para cada momento,<br />um jeito de <span>olhar.</span></h2></div><p>Do trabalho ao passeio, do clássico ao moderno.<br />Conheça as possibilidades e deixe a nossa<br className="desktop-break" /> equipe ajudar na sua escolha.</p></div><div className="options-grid">{options.map(option => <a key={option.title} href={whatsappUrl(option.subject)} target="_blank" rel="noopener noreferrer" className="option-card"><div className="product-photo"><span className="product-number">{option.number} /</span><img src={option.image} alt={option.alt} width="1024" height="1024" loading="lazy" /><span className="card-arrow"><ArrowUpRight size={22} /></span></div><h3>{option.title}</h3><p>{option.description}</p><span className="text-link">Quero conhecer <ArrowRight size={15} /></span></a>)}</div><p className="availability">Imagens do catálogo da marca. Consulte os modelos disponíveis na unidade de Itu.</p></section>
-      <section id="marcas" className="brands-section"><div className="eyebrow">MARCAS QUE FAZEM PARTE DO NOSSO OLHAR</div><div className="brand-list"><span className="rayban">Ray-Ban</span><span className="oakley">OAKLEY</span><span className="fila">FILA</span><span className="armani">A|X <small>ARMANI EXCHANGE</small></span><span className="evoke">evoke</span><span className="trion">TRION</span></div><p>Uma seleção de marcas do nosso catálogo. Consulte a disponibilidade em Itu.</p></section>
-      <section id="sobre" className="about-section section"><div className="about-art"><div className="eyebrow">MAIS QUE ÓCULOS.</div><span className="art-text">Um jeito<br />mais humano<br />de <em>enxergar.</em></span><Eye className="art-eye" strokeWidth={0.8} /><div className="art-bottom">CUIDADO. PROTEÇÃO. ACOLHIMENTO.</div></div><div className="about-copy"><div className="eyebrow">ESSA É A INDAIÁ CONCEITO</div><h2>Seu olhar importa.<br />E você, <span>mais ainda.</span></h2><p>Acreditamos que escolher seus óculos deve ser uma experiência leve, acolhedora e cheia de possibilidades.</p><p>Na Ótica Indaiá Conceito, unimos cuidado com a visão e atenção ao seu estilo. Nossa equipe está aqui para ouvir, orientar e ajudar você a encontrar um novo jeito de ver a vida.</p><div className="about-points"><span><HeartHandshake size={20} /> Gente que cuida de gente</span><span><Sparkles size={20} /> Opções para o seu estilo</span><span><Sun size={20} /> Um olhar para cada momento</span></div><ContactButton label="Converse com a nossa equipe" /></div></section>
-      <section id="unidade" className="unit-section section"><div className="unit-copy"><div className="eyebrow">SUA ÓTICA, AQUI EM ITU</div><h2>De perto é<br />ainda <span>melhor.</span></h2><p>Venha conhecer, experimentar e descobrir.<br />Estamos esperando por você no Centro de Itu.</p><div className="address"><MapPin size={24} /><div><strong>Ótica Indaiá Conceito · Itu</strong><span>R. Floriano Peixoto, 934 — Centro<br />Itu — SP · CEP 13300-055</span></div></div><div className="unit-actions"><a className="outline-button" href={directionsUrl} target="_blank" rel="noopener noreferrer">Como chegar <ArrowUpRight size={18} /></a><ContactButton label="Falar com a unidade de Itu" /></div><p className="unit-note">Antes de visitar, consulte os horários com nossa equipe.</p></div><div className="unit-location"><MapPin size={50} strokeWidth={1} /><div className="location-city">Itu<span>São Paulo</span></div><div className="location-street">Seu novo olhar começa<br />na Floriano Peixoto, 934.</div><a href={directionsUrl} target="_blank" rel="noopener noreferrer">ABRIR NO GOOGLE MAPS <ArrowUpRight size={17} /></a><span className="location-decoration" aria-hidden="true">ITU</span></div></section>
-      <section className="faq-section section"><div><div className="eyebrow">PODE PERGUNTAR</div><h2>Vamos tirar<br />suas <span>dúvidas?</span></h2><p>A gente está aqui para ajudar.</p></div><div className="faq-list">{faqs.map(faq => <details key={faq.question}><summary>{faq.question}<span className="faq-plus">+</span></summary><p>{faq.answer}</p></details>)}</div></section>
-      <section className="final-cta"><span className="eyebrow">SEU PRÓXIMO OLHAR COMEÇA COM UMA CONVERSA</span><h2>Vamos encontrar os óculos<br />que são a sua cara?</h2><ContactButton label="Chamar a Indaiá de Itu no WhatsApp" /><span className="final-note">Sem pressa. Sem compromisso. Com você.</span></section>
-    </main>
-    <footer className="footer"><div className="footer-top"><img src={logo.url} alt="Ótica Indaiá Conceito" width="175" height="64" loading="lazy" /><span>Um novo conceito.<br />Um novo jeito de olhar.</span><div><strong>UNIDADE ITU</strong><span>R. Floriano Peixoto, 934 — Centro</span><a href={whatsappUrl()} target="_blank" rel="noopener noreferrer">WhatsApp: (11) 5411-0010 <ArrowUpRight size={13} /></a></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Ótica Indaiá Conceito. Todos os direitos reservados.</span><span>Feito para o seu olhar.</span></div></footer>
-    <a className="floating-whatsapp" href={whatsappUrl()} target="_blank" rel="noopener noreferrer" aria-label="Conversar no WhatsApp com a unidade de Itu"><MessageCircle size={26} /></a>
-  </>;
+  const [barVisible, setBarVisible] = useState(false);
+  const heroAction = useRef<HTMLAnchorElement>(null);
+  const closeSection = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    document.documentElement.dataset['type'] = 'place';
+    const hero = heroAction.current;
+    const close = closeSection.current;
+    if (!hero || !close || !('IntersectionObserver' in window)) return;
+    let heroSeen = true;
+    let closeSeen = false;
+    const update = () => setBarVisible(!heroSeen && !closeSeen);
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.target === hero) heroSeen = e.isIntersecting;
+        if (e.target === close) closeSeen = e.isIntersecting;
+      }
+      update();
+    });
+    io.observe(hero);
+    io.observe(close);
+    return () => io.disconnect();
+  }, []);
+
+  const [current, setCurrent] = useState('');
+  useEffect(() => {
+    if (!('IntersectionObserver' in window)) return;
+    const ids = nav.map((n) => n.href.slice(1));
+    const els = ids.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) setCurrent(e.target.id);
+      },
+      { rootMargin: '-45% 0px -50% 0px' },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? 'hidden' : '';
+  }, [menuOpen]);
+
+  return (
+    <>
+      <header className="nav">
+        <div className="wrap nav__row">
+          <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
+          <a href="#inicio" className="nav__logo" aria-label="Ótica Indaiá Conceito, início">
+            <img src={logo.url} width="160" height="59" alt="Ótica Indaiá Conceito" />
+          </a>
+          <nav className="nav__links" aria-label="Seções da página">
+            {nav.map((item) => (
+              <a key={item.href} href={item.href} className="link" aria-current={current === item.href.slice(1) ? 'true' : undefined}>{item.label}</a>
+            ))}
+          </nav>
+          <WhatsButton label="Chamar a loja no WhatsApp" className="nav__cta" />
+          <button
+            type="button"
+            className="nav__toggle"
+            aria-expanded={menuOpen}
+            aria-controls="menu-celular"
+            aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'}
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            {menuOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
+        </div>
+        <div id="menu-celular" className="menu" hidden={!menuOpen}>
+          <nav aria-label="Menu">
+            {nav.map((item) => (
+              <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>{item.label}</a>
+            ))}
+          </nav>
+          <WhatsButton label="Chamar a loja no WhatsApp" className="btn--full" />
+        </div>
+      </header>
+
+      <main id="conteudo">
+        <section id="inicio" className="hero" data-enter>
+          <div className="wrap">
+            <div className="hero-text hero-split hero__grid">
+            <div className="hero__text hero-copy">
+              <h1>Ótica Indaiá Conceito no Centro de Itu</h1>
+              <p className="hero__sub">Óculos de grau e de sol, lentes e lentes de contato na Rua Floriano Peixoto. Mande sua receita pelo WhatsApp e receba um orçamento da equipe de Itu.</p>
+              <a
+                ref={heroAction}
+                className="btn btn--primary"
+                href={whatsappUrl('fazer um orçamento de óculos')}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Chamar a loja no WhatsApp
+              </a>
+              <p className="hero__fact">Uma loja da rede Indaiá Conceito, que atende há mais de 46 anos.</p>
+            </div>
+            <figure className="hero__photo hero-visual">
+              <img
+                src="/fotos/hero-oculos-sol-bege.webp"
+                srcSet="/fotos/hero-oculos-sol-bege-700.webp 700w, /fotos/hero-oculos-sol-bege.webp 1200w"
+                sizes="(max-width: 1023px) 100vw, 50vw"
+                width="1200"
+                height="1333"
+                alt="Mulher ajustando óculos de sol com armação bege e lentes marrons, na luz da janela"
+                fetchPriority="high"
+              />
+            </figure>
+            </div>
+          </div>
+        </section>
+
+        <section id="visite" className="section" data-place="visit">
+          <div className="wrap">
+            <h2>Visite a loja no Centro de Itu</h2>
+            <p className="type-moment">
+              <a href={directionsUrl} target="_blank" rel="noopener noreferrer">Rua Floriano Peixoto</a>
+            </p>
+            <div className="split">
+              <div className="visit">
+                <div className="visit__cols">
+                  <div>
+                    <p className="t-label">Endereço</p>
+                    <p className="visit__address">
+                      <a className="link" href={directionsUrl} target="_blank" rel="noopener noreferrer">
+                        R. Floriano Peixoto, 934<br />Centro, Itu (SP)
+                      </a>
+                    </p>
+                  </div>
+                  <div>
+                    <p className="t-label">WhatsApp da loja</p>
+                    <p className="visit__address">
+                      <a className="link link--tap" href={whatsappUrl()} target="_blank" rel="noopener noreferrer">{UNIT_PHONE_LABEL}</a>
+                    </p>
+                  </div>
+                </div>
+                <p className="visit__note">Confirme o horário de funcionamento pelo WhatsApp antes de sair de casa.</p>
+                <a className="btn btn--secondary" href={directionsUrl} target="_blank" rel="noopener noreferrer">
+                  Ver o caminho no mapa
+                </a>
+              </div>
+              <a className="pl-photo pl-photo--43" href={directionsUrl} target="_blank" rel="noopener noreferrer" aria-label="Abrir o endereço da loja no mapa">
+                <img
+                  src="/fotos/loja-parede-armacoes.webp"
+                  srcSet="/fotos/loja-parede-armacoes-700.webp 700w, /fotos/loja-parede-armacoes.webp 1200w"
+                  sizes="(max-width: 1023px) 80vw, 50vw"
+                  width="1200"
+                  height="900"
+                  loading="lazy"
+                  alt="Parede de armações de grau organizadas em prateleiras de uma loja Indaiá Conceito"
+                />
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <section id="oculos" className="section section--alt">
+          <div className="wrap">
+            <div className="head-row">
+              <h2>Óculos de grau e lentes</h2>
+              <p>
+                Leve a receita ou peça ajuda para escolher. Modelos e marcas variam de loja para loja: pergunte o que está em Itu.{' '}
+                <a className="link link--arrow" href={CATALOG_URL} target="_blank" rel="noopener noreferrer">
+                  Ver catálogo <ArrowUpRight size={16} aria-hidden="true" />
+                </a>
+              </p>
+            </div>
+            <div className="groups">
+              {groups.map((group) => (
+                <div key={group.title} className="group">
+                  <p className="t-label">{group.title}</p>
+                  <ul className="rows">
+                    {group.rows.map((row) => <li key={row}>{row}</li>)}
+                  </ul>
+                </div>
+              ))}
+            </div>
+            <div className="section-cta">
+              <WhatsButton label="Enviar minha receita" subject="enviar minha receita e fazer um orçamento de óculos de grau" />
+              <span>A equipe responde com opções de armação e lente.</span>
+            </div>
+            <div className="strip">
+              {details.map((d) => (
+                <a key={d.src} className="pl-photo" href={whatsappUrl(d.subject)} target="_blank" rel="noopener noreferrer" aria-label={`Perguntar à loja de Itu: ${d.subject}`}>
+                  <img src={d.src} width="600" height="600" loading="lazy" alt={d.alt} />
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="sol" className="section">
+          <div className="wrap">
+            <div className="head-row">
+              <h2>Óculos de sol</h2>
+              <p>
+                Ray-Ban, Oakley, Armani Exchange, Tommy Hilfiger, Fila e Evoke estão no catálogo da rede.{' '}
+                <a className="link link--arrow" href={whatsappUrl('perguntar por um modelo de óculos de sol')} target="_blank" rel="noopener noreferrer">
+                  Perguntar por um modelo <ArrowUpRight size={16} aria-hidden="true" />
+                </a>
+              </p>
+            </div>
+            <div className="pair">
+              <a className="pl-photo" href={whatsappUrl('ver óculos de sol quadrados')} target="_blank" rel="noopener noreferrer" aria-label="Perguntar por óculos de sol quadrados">
+                <img
+                  src="/fotos/sol-quadrado-preto.webp"
+                  srcSet="/fotos/sol-quadrado-preto-600.webp 600w, /fotos/sol-quadrado-preto.webp 1000w"
+                  sizes="(max-width: 767px) 100vw, (max-width: 1023px) 60vw, 40vw"
+                  width="1000"
+                  height="1250"
+                  loading="lazy"
+                  alt="Mulher com óculos de sol quadrados de armação preta e dourada"
+                />
+              </a>
+              <a className="pl-photo" href={whatsappUrl('ver óculos de sol tartaruga')} target="_blank" rel="noopener noreferrer" aria-label="Perguntar por óculos de sol tartaruga">
+                <img
+                  src="/fotos/sol-tartaruga-perfil.webp"
+                  srcSet="/fotos/sol-tartaruga-perfil-600.webp 600w, /fotos/sol-tartaruga-perfil.webp 1000w"
+                  sizes="(max-width: 767px) 100vw, (max-width: 1023px) 60vw, 40vw"
+                  width="1000"
+                  height="1250"
+                  loading="lazy"
+                  alt="Mulher de perfil com óculos de sol de acetato tartaruga e lentes marrons"
+                />
+              </a>
+            </div>
+            <div className="section-cta">
+              <WhatsButton label="Ver óculos de sol no WhatsApp" subject="ver os modelos de óculos de sol disponíveis" />
+              <span>Peça fotos dos modelos que estão na loja de Itu.</span>
+            </div>
+          </div>
+        </section>
+
+        <section id="rede" className="section">
+          <div className="wrap">
+            <div className="head-row">
+              <h2>A rede Indaiá Conceito</h2>
+              <p>
+                A loja de Itu segue o jeito da rede: preço justo e atendimento de perto. Quem preferir também compra pela loja online.{' '}
+                <a className="link link--arrow" href={CATALOG_URL} target="_blank" rel="noopener noreferrer">
+                  Conhecer a loja online <ArrowUpRight size={16} aria-hidden="true" />
+                </a>
+              </p>
+            </div>
+            <div className="trio">
+              <a className="pl-photo trio__a" href={whatsappUrl('ver armações de grau masculinas')} target="_blank" rel="noopener noreferrer" aria-label="Perguntar por armações de grau masculinas">
+                <img
+                  src="/fotos/grau-armacao-masculina.webp"
+                  srcSet="/fotos/grau-armacao-masculina-600.webp 600w, /fotos/grau-armacao-masculina.webp 1000w"
+                  sizes="(max-width: 767px) 100vw, (max-width: 1023px) 60vw, 40vw"
+                  width="1000"
+                  height="1250"
+                  loading="lazy"
+                  alt="Homem de barba usando óculos de grau com armação preta e transparente"
+                />
+              </a>
+              <a className="pl-photo trio__b" href={whatsappUrl('ver óculos de sol gatinho')} target="_blank" rel="noopener noreferrer" aria-label="Perguntar por óculos de sol gatinho">
+                <img src="/fotos/sol-gatinho-janela.webp" width="800" height="800" loading="lazy" alt="Mulher segurando óculos de sol gatinho tartaruga perto da janela" />
+              </a>
+              <a className="pl-photo trio__c" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label="Ver o Instagram da Ótica Indaiá Conceito">
+                <img src="/fotos/sol-persiana.webp" width="700" height="525" loading="lazy" alt="Olhos atrás de óculos de sol pretos e dourados, entre as frestas de uma persiana" />
+              </a>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <footer ref={closeSection} id="contato" className="closing">
+        <div className="wrap">
+          <div className="close__grid">
+            <div className="close__text">
+              <h2>Orçamento pelo WhatsApp em 3 passos</h2>
+              <ol className="steps">
+                <li><b>1</b> Mande uma foto da sua receita ou diga o modelo que procura.</li>
+                <li><b>2</b> A equipe de Itu indica armações, lentes e valores.</li>
+                <li><b>3</b> Você prova na loja e finaliza a compra com a gente.</li>
+              </ol>
+              <WhatsButton label="Chamar a loja no WhatsApp" subject="fazer um orçamento de óculos" />
+              <p className="close__address">
+                <a className="link" href={directionsUrl} target="_blank" rel="noopener noreferrer">R. Floriano Peixoto, 934, Centro, Itu (SP)</a>
+              </p>
+            </div>
+            <figure className="pl-photo close__photo">
+              <img
+                src="/fotos/fechamento-sol-claro.webp"
+                srcSet="/fotos/fechamento-sol-claro-500.webp 500w, /fotos/fechamento-sol-claro.webp 900w"
+                sizes="(max-width: 767px) 100vw, 40vw"
+                width="900"
+                height="900"
+                loading="lazy"
+                alt="Mulher sentada de branco, com óculos de sol gatinho em acetato azul claro"
+              />
+            </figure>
+          </div>
+          <div className="footer__legal">
+            <span className="footer__name">Ótica Indaiá Conceito · Itu</span>
+            <a className="link" href={whatsappUrl()} target="_blank" rel="noopener noreferrer">WhatsApp {UNIT_PHONE_LABEL}</a>
+            <a className="link" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">Instagram</a>
+            <a className="link" href={CATALOG_URL} target="_blank" rel="noopener noreferrer">Loja online</a>
+            <span>© {new Date().getFullYear()}</span>
+            <a className="link" href="https://agenciascase.com.br" target="_blank" rel="noopener noreferrer">Desenvolvido por Agência Scase</a>
+          </div>
+        </div>
+      </footer>
+
+      <nav className={`actionbar${barVisible ? ' is-visible' : ''}`} aria-label="Contato rápido" aria-hidden={!barVisible}>
+        <a className="btn btn--primary btn--full" href={whatsappUrl()} target="_blank" rel="noopener noreferrer" tabIndex={barVisible ? 0 : -1}>
+          Chamar a loja no WhatsApp
+        </a>
+      </nav>
+    </>
+  );
 }
